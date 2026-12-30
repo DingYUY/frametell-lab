@@ -2,7 +2,20 @@
 
 [总览与流程图](../../../README.md) · [查看原文件](../../../../apps/cli/src/cli.ts) · `apps/cli/src/cli.ts` · 34 行
 
-[根命令](../../../package.json.md) → `apps/cli/dist/cli.js` → [renderProject](../../../packages/engine/src/tools/render.ts.md) → 进度和结果。这里在 Node 进程中运行，页面中的全局对象由引擎访问。
+## 文件作用
+
+这是用户命令进入渲染引擎的入口。[根脚本](../../../package.json.md)在 Node 中运行编译后的 `apps/cli/dist/cli.js`。本文件读取命令行，把字符串转换成 [renderProject](../../../packages/engine/src/tools/render.ts.md) 需要的目录和选项，并将进度、摘要或错误写到终端。
+
+## 函数与回调
+
+| 定义位置 | 谁调用、传入什么 | 功能与结果 |
+| --- | --- | --- |
+| `flagValue(args, flag)` L3–6 | `main` 传入剩余参数数组和选项名 | 在数组中找第一次出现的选项，返回其后的字符串。未找到或后面没有值时返回 `undefined`。默认值和数值校验由调用方决定。 |
+| `main()` L8–29 | 模块末尾 L31 调用，参数来自 `process.argv` | 解析子命令、目录、帧率和文件名，等待渲染完成并打印结果。正常完成时返回的 `Promise<void>` 不携带摘要，异常会传给末尾的错误回调。 |
+| `onProgress` L23–25 | 渲染器 L71 回传 `frame`、`totalFrames` 和 `elapsedMs` | 格式化已提交帧数和实际耗时，向标准输出写一行进度。这个回调由引擎决定何时触发。 |
+| `main().catch` 的回调 L31–34 | `main` 返回的 Promise 被拒绝时接收错误值 | 提取错误信息，写到标准错误并以状态码 1 退出。导入阶段的异常发生在注册回调之前。 |
+
+**看一个参数如何传到底。** 对于 `render examples/hello-frame --fps 24`，`flagValue` 取到字符串 `"24"`，`main` 把它转为数字 24，渲染器再用场景的 3 秒算出 72 帧。帧率取自命令行，时长取自 [场景文件](../../../examples/hello-frame/scene.js.md)。
 
 ## 导入与选项查找（L1–7）
 

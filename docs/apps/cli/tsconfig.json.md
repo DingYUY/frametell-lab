@@ -2,7 +2,11 @@
 
 [总览与流程图](../../README.md) · [查看原文件](../../../apps/cli/tsconfig.json) · `apps/cli/tsconfig.json` · 8 行
 
-[CLI 包脚本](../../apps/cli/package.json.md)使用此配置，将 [src/cli.ts](../../apps/cli/src/cli.ts.md) 转成根命令需要的 dist/cli.js。
+## 文件作用
+
+限定命令行工程的源代码范围和编译产物位置。[CLI 包脚本](../../apps/cli/package.json.md)通过 `tsc -p tsconfig.json` 选中它，公共编译行为继承自 [根配置](../../tsconfig.base.json.md)。
+
+`rootDir` 指定源目录为 `src`，`outDir` 指定目标为 `dist`，因此 [src/cli.ts](../../apps/cli/src/cli.ts.md) 编译成 `dist/cli.js`。改动输出目录时，包的 `bin` 路径和 [根渲染命令](../../package.json.md) 也要对应调整。
 
 ## 继承与路径（L1–8）
 

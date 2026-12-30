@@ -2,7 +2,11 @@
 
 [总览与流程图](README.md) · [查看原文件](../tsconfig.base.json) · `tsconfig.base.json` · 16 行
 
-[CLI](apps/cli/tsconfig.json.md) 和 [引擎工具](packages/engine/tsconfig.json.md) 各自继承本文件，再指定输入、输出位置。[舞台](packages/engine/tsconfig.runtime.json.md) 独立设置 DOM 类型。
+## 文件作用
+
+给 [CLI 工程](apps/cli/tsconfig.json.md) 和 [引擎工具工程](packages/engine/tsconfig.json.md) 提供统一的编译约定。两个子配置用 `extends` 继承这里的选项，再分别指定源码和输出目录。[浏览器舞台](packages/engine/tsconfig.runtime.json.md) 有独立的语言目标和 DOM 类型环境。
+
+以 CLI 导入 `renderProject` 为例，NodeNext 解析规则让编译器按 [引擎包](packages/engine/package.json.md) 的 exports 查找工具模块，`declaration` 则让引擎构建时生成供 CLI 读取的声明。`sourceMap` 帮助调试器将编译后的 JS 位置对应回 TypeScript 源码。
 
 ## 运行目标和模块解析（L1–6）
 

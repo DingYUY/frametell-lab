@@ -2,7 +2,18 @@
 
 [总览与流程图](../../README.md) · [查看原文件](../../../packages/engine/package.json) · `packages/engine/package.json` · 24 行
 
-[CLI 包](../../apps/cli/package.json.md)通过 exports 使用 Node 工具。[示例页](../../examples/hello-frame/index.html.md)绕过包导出，直接加载 dist/runtime/stage.js。
+## 文件作用
+
+把一套源码分成 Node 工具与浏览器舞台两个入口，并声明构建、运行需要的依赖。[CLI 包](../../apps/cli/package.json.md) 按包名导入工具，[示例页](../../examples/hello-frame/index.html.md) 按磁盘路径加载舞台。
+
+## 构建命令与使用方
+
+| 命令或字段 | 产物或检查对象 | 使用方 |
+| --- | --- | --- |
+| `typecheck` | 分两次检查 [工具工程](../../packages/engine/tsconfig.json.md) 和 [浏览器工程](../../packages/engine/tsconfig.runtime.json.md)，不写出文件 | 根目录的递归类型检查 |
+| `build` 前两步 | 在 `dist/tools` 生成 JS、声明与源映射，再检查舞台类型 | CLI 编译时读取声明，运行时加载 JS |
+| `build` 最后一步 | esbuild 将 [stage.ts](../../packages/engine/src/runtime/stage.ts.md) 打包为可直接执行的 `dist/runtime/stage.js` | 浏览器加载后执行 `boot()` |
+| `exports` | 定义包子路径到类型和运行时文件的映射 | 例如 CLI 导入的 [renderProject](../../packages/engine/src/tools/render.ts.md) 经 `./tools/render.js` 解析 |
 
 ## 包身份与公开子路径（L1–12）
 

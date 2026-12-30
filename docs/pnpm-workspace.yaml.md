@@ -2,7 +2,12 @@
 
 [总览与流程图](README.md) · [查看原文件](../pnpm-workspace.yaml) · `pnpm-workspace.yaml` · 7 行
 
-此文件决定 [根脚本](package.json.md)递归操作的范围，以及安装时依赖构建脚本的执行策略。[锁文件](pnpm-lock.yaml.md) L7–35 可用来核对实际工作区成员。
+## 文件作用
+
+pnpm 在工作区根目录读取本文件，确定哪些子目录作为包参与安装和递归命令，并决定允许哪些依赖运行安装构建脚本。
+
+- `packages` 将 [CLI](apps/cli/package.json.md) 与 [引擎](packages/engine/package.json.md) 纳入同一工作区。CLI 的 `workspace:*` 因此能引用本地引擎，实际链接记录在 [锁文件](pnpm-lock.yaml.md) L22。
+- `allowBuilds` 影响依赖安装阶段。即使锁文件列出了 ffmpeg-static，仍需由 [findFfmpeg()](packages/engine/src/tools/bins.ts.md) 判断运行时可以使用哪一个 FFmpeg。
 
 ## 工作区成员（L1–4）
 

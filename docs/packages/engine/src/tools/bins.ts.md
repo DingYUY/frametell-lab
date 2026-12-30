@@ -2,7 +2,20 @@
 
 [总览与流程图](../../../../README.md) · [查看原文件](../../../../../packages/engine/src/tools/bins.ts) · `packages/engine/src/tools/bins.ts` · 38 行
 
-[render.ts](../../../../packages/engine/src/tools/render.ts.md) L6 导入两个符号。`FFMPEG` 在导入时就求值，`findChrome()` 直到渲染器 L44 才被调用。
+## 文件作用
+
+为 [render.ts](../../../../packages/engine/src/tools/render.ts.md) 定位两个外部程序。FFmpeg 用来编码图片，Chrome 或 Chromium 用来绘制网页。文件里有两种查找时机，理解它们有助于判断报错发生在哪一步。
+
+## 函数与回调
+
+| 定义位置 | 输入和返回值 | 触发时机与处理规则 |
+| --- | --- | --- |
+| `canRunFfmpeg(binary)` L9–11 | 命令名或文件路径 → 布尔值 | `findFfmpeg` 用它同步试跑 `-version`，最多等待设定的 5 秒。仅退出状态为 0 才通过，未检查是否支持 libx264。 |
+| `findFfmpeg()` L14–22 | 无显式参数 → 可执行路径或命令名 | L24 在模块加载时调用，依次考虑环境变量、依赖包和系统命令。非空环境变量直接返回，后两项要通过试跑。均不可用时抛错。 |
+| `findChrome()` L36–38 | 读取环境变量和平台名 → 路径或 `undefined` | 渲染器 L44 在每次启动浏览器前调用。无匹配时省略 `executablePath`，默认浏览器仍需可用。 |
+| `find` 的判断函数 L37 | 候选路径 `p` → 是否存在 | 按数组顺序检查路径，第一次返回 true 就停止。它不启动浏览器。 |
+
+`FFMPEG` 是 L24 保存的查找结果。同一进程中再次调用 `renderProject` 会复用该结果，却会重新执行 `findChrome()`。
 
 ## 模块和 require 的来源（L1–8）
 

@@ -2,9 +2,18 @@
 
 [总览与流程图](../../../../README.md) · [查看原文件](../../../../../packages/engine/src/tools/project.ts) · `packages/engine/src/tools/project.ts` · 16 行
 
-[renderProject](../../../../packages/engine/src/tools/render.ts.md) L38 调用此函数，给 [index.html](../../../../examples/hello-frame/index.html.md) L7 的相对路径提供落点。
+## 文件作用
 
-> **执行前注意**　若项目已有名为 `engine` 的真实目录，L12 也会递归移除它。代码未校验其类型或指向。请只在可安全替换这个路径的项目中运行。
+负责将工作区里的引擎包映射到示例项目的 `engine` 子路径。这样不同项目可以共用同一份浏览器脚本，[index.html](../../../../examples/hello-frame/index.html.md) 只需使用固定的相对地址。
+
+> **执行前注意**　L12 会递归移除已有的同名真实目录。函数未校验其类型或指向，只有在该路径可以安全替换时才适合运行。
+
+## 函数与导出值
+
+- **`ENGINE_DIR`（L5）** 是模块加载时计算出的绝对路径。它以当前工具模块的位置为基准，指向工作区里的 `packages/engine`。
+- **`linkEngine(projectDir)`（L8–16）** 是本文件唯一的函数。[renderProject](../../../../packages/engine/src/tools/render.ts.md) L38 在确认入口存在后同步调用它。函数以传入的视频项目目录为基准定位 `engine`，清理旧路径，再创建指向 `ENGINE_DIR` 的目录链接。成功时返回新链接的绝对路径。若创建失败，错误向调用方传播，后续浏览器启动会被跳过。
+
+例如，传入 `examples/hello-frame` 时，函数返回的是示例下 `engine` 的绝对路径。渲染器没有接收这个返回值，后续浏览器访问依赖的是磁盘上已创建的链接。
 
 ## 从模块位置定位包根（L1–6）
 
@@ -51,7 +60,7 @@ export function linkEngine(projectDir: string): string {
 | 13 | 忽略 L11 或 L12 抛出的所有错误。若清理失败而旧路径还在，L14 可能因为重名而失败。 |
 | 14 | 先传真实目标 ENGINE_DIR，再传要创建的 linkPath。Windows 创建目录联接 junction，其他系统使用目录符号链接 dir。创建失败会向外抛错。 |
 | 15 | 返回链接路径。当前调用方只依赖文件系统发生的变化，没有接收返回值。 |
-| 16 | 结束函数，渲染完成后链接仍保留，[忽略规则](../../../../.gitignore.md) L5 让 Git 跳过它。 |
+| 16 | 结束函数，渲染完成后链接仍保留，[忽略规则](../../../../.gitignore.md) L4 让 Git 跳过它。 |
 
 ## 路径怎样对应
 

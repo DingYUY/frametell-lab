@@ -2,7 +2,33 @@
 
 [总览与流程图](../../../../README.md) · [查看原文件](../../../../../packages/engine/src/tools/render.ts) · `packages/engine/src/tools/render.ts` · 82 行
 
-[CLI](../../../../apps/cli/src/cli.ts.md) 将目录和 RenderOptions 交给这里。Node 负责调度，[浏览器舞台](../../../../packages/engine/src/runtime/stage.ts.md)负责修改 DOM，FFmpeg 只接收压缩图片。可先读 L33–82，再回看 L17–30 的管道细节。
+## 文件作用
+
+这是 Node 侧的渲染入口。[CLI](../../../../apps/cli/src/cli.ts.md) 将项目目录和选项传入 `renderProject`。它调用 [项目工具](../../../../packages/engine/src/tools/project.ts.md) 链接页面资源，用 [程序查找工具](../../../../packages/engine/src/tools/bins.ts.md) 确定浏览器和编码器，再把 [舞台](../../../../packages/engine/src/runtime/stage.ts.md) 绘制的每一帧送给 FFmpeg，最后把成片信息返回给 CLI。
+
+## 函数与回调
+
+### 主流程和三个辅助函数
+
+| 定义位置 | 何时调用、传入什么 | 功能与返回值 |
+| --- | --- | --- |
+| `renderProject(projectDir, options)` L33–82 | CLI L20 调用。必填项目目录，可选帧率、文件名和进度回调 | 准备目录、启动浏览器和编码器、驱动帧循环。成功时返回的 `Promise<RenderSummary>` 提供路径、场景时长、帧率、计划帧数和字节数。入口缺失、时长无效或编码退出码异常等会使 Promise 被拒绝。 |
+| `spawnEncoder(fps, outFile)` L17–23 | 总帧数确定后在 L61 调用一次 | 用帧率和输出路径拼装 FFmpeg 参数，启动子进程并立即交回进程对象。L69 通过它写图片，L76 才确认进程结束。 |
+| `writeFrame(ff, jpeg, closed)` L28–30 | 每张截图解码为 Buffer 后由 L69 调用 | 把图片写到标准输入。如果管道积压，就等待可继续写入或进程关闭。返回的 `Promise<void>` 只表示这一步等待结束，编码是否成功要看退出码。 |
+| `closeSafely(browser)` L25–26 | 进入 L50 的 try 后，无论成功或异常，L80 都会调用 | 请求关闭浏览器，返回一个等待关闭或 3 秒计时先结束的 Promise。若超时只停止等待，不保证浏览器已退出。 |
+
+### 哪些回调在等待什么
+
+| 行号 | 执行位置与触发条件 | 实际效果 |
+| --- | --- | --- |
+| L26 | Node 中的 `catch` 回调和计时 Promise 执行器 | 空回调吸收关闭失败。另一个回调把完成函数 `r` 交给计时器，3 秒后兑现，以限制等待时长。 |
+| L29 | 写入返回 false 时创建的 Promise 执行器 | 把 `r` 注册成一次性 `drain` 监听器，恢复可写时唤醒循环。若 `closed` 先兑现，也能结束等待。 |
+| L52 | 页面出现未捕获错误时，Node 监听器接收 `err` | 打印错误信息。监听器没有抛出错误，后续仍可能继续截图。 |
+| L55 | 浏览器执行第一个 `page.evaluate` 回调 | 读取页面的 `__ready`，等待其兑现，把时长传回 Node。 |
+| L62 | Node 构造 `closed` 时执行 | 将 `resolve` 注册为 FFmpeg 的 `close` 监听器。关闭时的退出码会成为 Promise 的结果，供 L29 和 L76 共用。 |
+| L63 | FFmpeg 标准输入流发生错误时 | 空函数接收流错误，不记录信息，也不处理子进程本身的错误。 |
+| L67 | 浏览器执行第二个 `page.evaluate` 回调 | 接收 Node 传入的 `frame / fps` 秒数，调用页面的 `ENGINE.renderAt(t)`。画面更新后才发起下一行的截图。 |
+| L71 | Node 调用外部传入的 `onProgress` | 向 CLI 传递已提交帧数、计划总数和处理耗时。回调的具体打印逻辑在 [cli.ts](../../../../apps/cli/src/cli.ts.md) L23–25。 |
 
 ## 依赖和固定尺寸（L1–10）
 

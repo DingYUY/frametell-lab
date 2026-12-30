@@ -161,9 +161,20 @@ L79–81 的 `finally` 仅负责尝试关闭浏览器，最多等待约 3 秒。
 | 半秒场景进度只走一半 | [舞台 L85、104](packages/engine/src/runtime/stage.ts.md) | 画面分母至少 1 秒，通知 Node 的时长却可为 0.5 秒 |
 | 调整分辨率后裁切错位 | [渲染器 L9、51、60](packages/engine/src/tools/render.ts.md) 与 [舞台 L23、44](packages/engine/src/runtime/stage.ts.md) | 比对视口、截图区域、舞台尺寸和实际 CSS 宽高 |
 
-## 7. 逐文件阅读索引
+## 7. 按调用顺序查函数
 
-按原目录保存，文件名保留原后缀再追加 `.md`。每页提供原文件链接、分段源码和按原始行号排列的说明。L 表示原文件的行号，连续空白行合并标明范围。
+| 执行阶段 | 函数所在文件 | 要跟踪的调用 |
+| --- | --- | --- |
+| 加载引擎 | [bins.ts](packages/engine/src/tools/bins.ts.md) | 模块加载时，`findFfmpeg` 按需调用 `canRunFfmpeg`，将结果存入 `FFMPEG`。 |
+| 解析命令 | [cli.ts](apps/cli/src/cli.ts.md) | `main` 调用 `flagValue` 取选项，再把 `onProgress` 交给 `renderProject`。 |
+| 准备项目 | [project.ts](packages/engine/src/tools/project.ts.md) | `renderProject` 调用 `linkEngine` 创建页面需要的目录链接，再从 bins.ts 调用 `findChrome`。 |
+| 初始化页面 | [stage.ts](packages/engine/src/runtime/stage.ts.md) | `boot` 安排 `start`。首次 `renderAt` 通过 `ui` 调用 `mountStage`，用 `q` 找到节点并缓存。 |
+| 循环写帧 | [render.ts](packages/engine/src/tools/render.ts.md) | `spawnEncoder` 启动一次。每帧由页面的 `renderAt` 调用 `clamp` 和 `easeOut` 计算画面，Node 截图后调用 `writeFrame`。 |
+| 结束任务 | [render.ts](packages/engine/src/tools/render.ts.md) | 正常写完后等待编码器退出，`finally` 调用 `closeSafely`，结果或异常回到 CLI。 |
+
+## 8. 逐文件阅读索引
+
+按原目录保存，文件名保留原后缀再追加 `.md`。每页先说明文件作用，有函数的页面再列出参数、返回值、调用关系和回调时机，最后按原始行号解释源码。L 表示原文件的行号，连续空白行合并标明范围。
 
 | 原文件路径（点击阅读说明） | 行数 | 阅读重点 |
 | --- | ---: | --- |
@@ -171,7 +182,7 @@ L79–81 的 `finally` 仅负责尝试关闭浏览器，最多等待约 3 秒。
 | [pnpm-workspace.yaml](pnpm-workspace.yaml.md) | 7 | pnpm 如何发现包和处理安装脚本 |
 | [pnpm-lock.yaml](pnpm-lock.yaml.md) | 482 | 依赖版本与快照逐行对照 |
 | [tsconfig.base.json](tsconfig.base.json.md) | 16 | Node 工程共用的编译选项 |
-| [.gitignore](.gitignore.md) | 8 | 仓库忽略规则 |
+| [.gitignore](.gitignore.md) | 7 | 仓库忽略规则 |
 | [.openidea/.gitignore](.openidea/.gitignore.md) | 3 | IDE 的本地状态 |
 | [apps/cli/package.json](apps/cli/package.json.md) | 9 | CLI 包与命令映射 |
 | [apps/cli/tsconfig.json](apps/cli/tsconfig.json.md) | 8 | CLI 的 TypeScript 编译范围 |
@@ -186,4 +197,4 @@ L79–81 的 `finally` 仅负责尝试关闭浏览器，最多等待约 3 秒。
 | [examples/hello-frame/index.html](examples/hello-frame/index.html.md) | 10 | 示例页面的脚本顺序 |
 | [examples/hello-frame/scene.js](examples/hello-frame/scene.js.md) | 6 | 示例场景的文案与时长 |
 
-共覆盖当前 Git 跟踪的 18 个文件、920 行。第三方依赖、编译产物、视频、目录链接和 IDE 个人状态没有单独逐行展开。`docs/` 在当前忽略规则内，这套说明只保存在本地。
+共覆盖当前 Git 跟踪的 18 个源码、示例和配置文件，合计 919 行。第三方依赖、编译产物、视频、目录链接和 IDE 个人状态没有单独逐行展开。

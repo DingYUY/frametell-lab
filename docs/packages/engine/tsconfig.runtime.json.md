@@ -2,7 +2,11 @@
 
 [总览与流程图](../../README.md) · [查看原文件](../../../packages/engine/tsconfig.runtime.json) · `packages/engine/tsconfig.runtime.json` · 13 行
 
-[引擎构建脚本](../../packages/engine/package.json.md)先检查 [stage.ts](../../packages/engine/src/runtime/stage.ts.md) 再交给 esbuild。此配置独立于 [Node 基础配置](../../tsconfig.base.json.md)。
+## 文件作用
+
+为 [stage.ts](../../packages/engine/src/runtime/stage.ts.md) 提供浏览器环境的类型检查。DOM 类型让编译器能检查 `mountStage` 对元素的操作，严格检查要求 `q` 正确处理选择器找不到元素的情况。
+
+这里的 `noEmit` 让 tsc 只做检查。[引擎构建脚本](../../packages/engine/package.json.md) 确认检查通过后，再由 esbuild 生成页面要加载的 `stage.js`。本配置独立于 [Node 基础配置](../../tsconfig.base.json.md)。
 
 ## 面向 DOM 的独立配置（L1–13）
 

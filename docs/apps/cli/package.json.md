@@ -2,7 +2,13 @@
 
 [总览与流程图](../../README.md) · [查看原文件](../../../apps/cli/package.json) · `apps/cli/package.json` · 9 行
 
-[根脚本](../../package.json.md)直接执行编译结果。这里还声明了命令名和指向 [引擎包](../../packages/engine/package.json.md) 的本地依赖。
+## 文件作用
+
+定义命令行包的身份、可执行入口和本地依赖。pnpm 根据 `workspace:*` 将 [引擎包](../../packages/engine/package.json.md) 作为本地依赖，Node 运行 [CLI](../../apps/cli/src/cli.ts.md) 时才能解析它导入的工具模块。
+
+## 命令和入口的关系
+
+`build` 读取 [本包编译配置](../../apps/cli/tsconfig.json.md) 生成 `dist/cli.js`。`typecheck` 使用同一份配置，只报告类型问题。`bin` 把命令名 `frametell` 映射到构建结果，[根脚本](../../package.json.md)直接用 Node 执行这个文件。实际的参数解析在 `main()` 中。
 
 ## 包身份、入口与依赖（L1–9）
 

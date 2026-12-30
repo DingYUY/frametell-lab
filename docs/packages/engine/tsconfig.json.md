@@ -2,7 +2,11 @@
 
 [总览与流程图](../../README.md) · [查看原文件](../../../packages/engine/tsconfig.json) · `packages/engine/tsconfig.json` · 8 行
 
-[引擎包](../../packages/engine/package.json.md) L21–22 的第一条 tsc 命令使用它。浏览器代码另走 [运行时配置](../../packages/engine/tsconfig.runtime.json.md)。
+## 文件作用
+
+为 [引擎构建脚本](../../packages/engine/package.json.md) 的第一条 tsc 命令选定 Node 源文件，并保持工具的输出路径与包导出表一致。
+
+[bins.ts](../../packages/engine/src/tools/bins.ts.md)、[project.ts](../../packages/engine/src/tools/project.ts.md) 和 [render.ts](../../packages/engine/src/tools/render.ts.md) 从 `src/tools` 编译到 `dist/tools`。这个层级也让 `project.js` 向上两层就能定位引擎包根目录。[浏览器配置](../../packages/engine/tsconfig.runtime.json.md) 单独负责舞台。
 
 ## 将 tools 单独编译（L1–8）
 

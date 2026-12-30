@@ -2,7 +2,17 @@
 
 [总览与流程图](README.md) · [查看原文件](../package.json) · `package.json` · 17 行
 
-工作区的命令入口。[工作区配置](pnpm-workspace.yaml.md)决定递归命令会进入哪些包，[锁文件](pnpm-lock.yaml.md)记录工具版本。
+## 文件作用
+
+根清单统一声明开发环境、共享编译工具和仓库级命令。pnpm 根据 [工作区配置](pnpm-workspace.yaml.md) 发现子包，依据 [锁文件](pnpm-lock.yaml.md) 安装指定版本。这里的 scripts 是由 pnpm 启动的命令。
+
+## 三个命令各自负责什么
+
+| 命令 | 执行顺序 | 结果 |
+| --- | --- | --- |
+| `pnpm build` | 先运行 [引擎构建](packages/engine/package.json.md)，再运行 [CLI 构建](apps/cli/package.json.md) | 生成 Node 工具、浏览器舞台与 CLI 入口。 |
+| `pnpm typecheck` | 先 build，再运行各包的 typecheck | 先确保引擎声明可用，再检查两个子包，因此也会更新 dist。 |
+| `pnpm render:hello` | Node 启动已构建的 [CLI](apps/cli/src/cli.ts.md) | 以 30 fps 渲染示例。若只改了 TypeScript 源码，须先更新编译产物。 |
 
 ## 包身份与环境（L1–7）
 

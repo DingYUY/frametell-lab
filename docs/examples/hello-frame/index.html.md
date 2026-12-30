@@ -2,7 +2,17 @@
 
 [总览与流程图](../../README.md) · [查看原文件](../../../examples/hello-frame/index.html) · `examples/hello-frame/index.html` · 10 行
 
-[渲染器](../../packages/engine/src/tools/render.ts.md) L35 约定入口名，L53 在浏览器中打开它。这个文件只负责装载脚本，画面节点由 [stage.ts](../../packages/engine/src/runtime/stage.ts.md) 创建。
+## 文件作用
+
+这是 [renderProject](../../packages/engine/src/tools/render.ts.md) L35、53 寻找和打开的页面入口。它向浏览器声明文档结构、脚本加载顺序和舞台的挂载位置。文件里没有内联函数，启动行为来自两个外部脚本。
+
+## 脚本怎样接力
+
+1. L6 先执行 [scene.js](../../examples/hello-frame/scene.js.md)，将场景对象放入当前页面的 `globalThis.SCENE`。
+2. L7 通过 [目录链接](../../packages/engine/src/tools/project.ts.md) 执行 `stage.js`。[boot()](../../packages/engine/src/runtime/stage.ts.md) 立即读取场景，登记页面就绪时要运行的 `start`。
+3. L9 的 body 解析完成后，`start` 会在 DOMContentLoaded 时调用 `renderAt(0)`。首次绘制把画框追加到 body，之后才通知 Node 可以读取时长。
+
+如果颠倒脚本顺序，`boot` 可能已经选用了默认场景。即使稍后再给 `SCENE` 赋值，当前闭包里选中的场景也不会跟着替换。
 
 ## 文档结构与加载次序（L1–10）
 

@@ -2,7 +2,18 @@
 
 [总览与流程图](../../README.md) · [查看原文件](../../../examples/hello-frame/scene.js) · `examples/hello-frame/scene.js` · 6 行
 
-[index.html](../../examples/hello-frame/index.html.md) L6 执行这段普通 JavaScript。[舞台](../../packages/engine/src/runtime/stage.ts.md) L79 只在启动时选择一次场景，L61–65 挂载阶段写入文字。
+## 文件作用
+
+这是示例的内容入口。[index.html](../../examples/hello-frame/index.html.md) L6 加载它时，顶层赋值立即生效，把文案和时长写入当前页面的 `globalThis.SCENE`。文件本身没有函数，数据由 [stage.ts](../../packages/engine/src/runtime/stage.ts.md) 读取。
+
+## 哪个函数使用哪个字段
+
+| 场景字段 | 读取位置 | 修改后影响 |
+| --- | --- | --- |
+| `badge`、`title`、`subtitle` | `mountStage` L61–65 | 首次挂载时填入徽标、标题和副标题。后续帧复用这些节点。 |
+| `duration` | `start` L104 和 `renderAt` L85–86 | 前者将秒数回传给 Node 计算总帧数，后者用它计算画面进度。 |
+
+`boot` L79 按整个对象选择默认值。单独漏填 `subtitle` 时，没有自动补齐默认副标题的逻辑。
 
 ## 场景对象（L1–6）
 
