@@ -6,14 +6,18 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 
+function canRunFfmpeg(binary: string): boolean {
+  return spawnSync(binary, ['-version'], { stdio: 'ignore', timeout: 5000 }).status === 0;
+}
+
 /** 按顺序找 FFmpeg：先看环境变量 FFMPEG_PATH，再找 ffmpeg-static，最后找系统 PATH。 */
 export function findFfmpeg(): string {
   if (process.env.FFMPEG_PATH) return process.env.FFMPEG_PATH;
   try {
     const bundled: unknown = require('ffmpeg-static');
-    if (typeof bundled === 'string' && fs.existsSync(bundled)) return bundled;
+    if (typeof bundled === 'string' && canRunFfmpeg(bundled)) return bundled;
   } catch { /* 没装也没关系 */ }
-  if (spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0) return 'ffmpeg';
+  if (canRunFfmpeg('ffmpeg')) return 'ffmpeg';
   throw new Error('FFmpeg not found. Install ffmpeg (e.g. brew install ffmpeg) or set FFMPEG_PATH.');
 }
 

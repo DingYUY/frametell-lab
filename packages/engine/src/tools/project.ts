@@ -11,6 +11,6 @@ export function linkEngine(projectDir: string): string {
     fs.lstatSync(linkPath);
     fs.rmSync(linkPath, { recursive: true, force: true });
   } catch { /* 还没有引擎链接 */ }
-  fs.symlinkSync(ENGINE_DIR, linkPath, 'dir');
+  fs.symlinkSync(ENGINE_DIR, linkPath, process.platform === 'win32' ? 'junction' : 'dir');
   return linkPath;
 }
