@@ -1,0 +1,27 @@
+# 示例场景的文案与时长
+
+[总览与流程图](../../README.md) · [查看原文件](../../../examples/hello-frame/scene.js) · `examples/hello-frame/scene.js` · 6 行
+
+[index.html](../../examples/hello-frame/index.html.md) L6 执行这段普通 JavaScript。[舞台](../../packages/engine/src/runtime/stage.ts.md) L79 只在启动时选择一次场景，L61–65 挂载阶段写入文字。
+
+## 场景对象（L1–6）
+
+```js
+globalThis.SCENE = {
+  badge: 'PA-01 · 确定性视频内核',
+  title: 'Hello, Frametell Engine',
+  subtitle: '用代码精确驱动时间轴与画面，稳定输出每一帧 1080p 视频。',
+  duration: 3,
+};
+```
+
+| 行号 | 用法与作用 |
+| ---: | --- |
+| 1 | 给当前页面的全局对象添加 SCENE 属性，让下一份脚本能读取。它不会自动出现在 Node 的 globalThis 中。 |
+| 2 | badge 写入左上角徽标 #badge，圆角和颜色由舞台 L48 定义。 |
+| 3 | title 写入 #title 对应的 h1，入场透明度由舞台 L92 更新。 |
+| 4 | subtitle 写入 #subtitle 对应的 p，延后 0.25 秒开始淡入。这里的 1080p 是文案，改字不会改变分辨率。 |
+| 5 | duration 以秒计。舞台 L104 通过 __ready 回传 3，[渲染器](../../packages/engine/src/tools/render.ts.md) L59 将其乘以 30 fps，得到 90 帧。 |
+| 6 | 结束对象和赋值语句。没有模块导出，也没有主动开始计时。 |
+
+修改此文件只需在下次渲染时重新加载页面。若仅将 duration 改为 5，30 fps 下计划帧数会变为 150，入场动画仍按原来的秒数播放。

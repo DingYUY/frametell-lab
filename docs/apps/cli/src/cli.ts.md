@@ -1,0 +1,108 @@
+# 命令行如何发起一次渲染
+
+[总览与流程图](../../../README.md) · [查看原文件](../../../../apps/cli/src/cli.ts) · `apps/cli/src/cli.ts` · 34 行
+
+[根命令](../../../package.json.md) → `apps/cli/dist/cli.js` → [renderProject](../../../packages/engine/src/tools/render.ts.md) → 进度和结果。这里在 Node 进程中运行，页面中的全局对象由引擎访问。
+
+## 导入与选项查找（L1–7）
+
+```ts
+import { renderProject } from '@frametell-lab/engine/tools/render.js';
+
+function flagValue(args: string[], flag: string): string | undefined {
+  const index = args.indexOf(flag);
+  return index >= 0 ? args[index + 1] : undefined;
+}
+```
+
+| 行号 | 用法与作用 |
+| ---: | --- |
+| 1 | 通过 [引擎包的 exports](../../../packages/engine/package.json.md) 导入具名函数。静态依赖先求值，[bins.ts](../../../packages/engine/src/tools/bins.ts.md) L24 的 FFmpeg 探测可能先于 main 失败。 |
+| 2 | 空行，分隔相邻内容，不参与执行或配置。 |
+| 3 | 定义取值函数。args 是候选参数数组，flag 是要找的名称，返回字符串或 undefined。 |
+| 4 | 查找第一次完全相等的参数，找不到得到 -1。重复选项只取第一次，`--fps=30` 不会匹配。 |
+| 5 | 找到就读下一个元素，末尾越界或没找到都得到 undefined。这里不会判断下一个词是否也是选项。 |
+| 6 | 结束辅助函数。 |
+| 7 | 空行，分隔相邻内容，不参与执行或配置。 |
+
+## 位置参数与校验（L8–18）
+
+```ts
+async function main(): Promise<void> {
+  const [command, projectDir = 'examples/hello-frame', ...rest] = process.argv.slice(2);
+  if (command !== 'render') {
+    console.log('Usage: frametell render <project-dir> [--fps 30] [--out video.mp4]');
+    process.exit(command ? 1 : 0);
+  }
+
+  const fps = Number(flagValue(rest, '--fps') || 30);
+  if (!Number.isFinite(fps) || fps <= 0) throw new Error(`Invalid --fps value: ${flagValue(rest, '--fps')}`);
+  const output = flagValue(rest, '--out') || 'hello-frame.mp4';
+```
+
+| 行号 | 用法与作用 |
+| ---: | --- |
+| 8 | 异步入口返回 Promise<void>，完成时没有业务返回值，失败可在 L31 捕获。 |
+| 9 | 去掉 Node 路径和脚本路径。解构取子命令、项目目录、剩余选项。默认目录仅在第二项缺失时生效，`render --fps 60` 会把 --fps 当目录。 |
+| 10 | 只接受精确的小写 render。无参数也进入这个分支。 |
+| 11 | 将用法写到标准输出，方括号表示可选项。 |
+| 12 | 传入非空未知命令时以 1 退出，无命令通常以 0 退出。两种情况都不会调用渲染器。 |
+| 13 | 结束用法分支。 |
+| 14 | 空行，分隔相邻内容，不参与执行或配置。 |
+| 15 | 从 rest 取 --fps，缺值或空字符串回退到 30，再用 Number 转为数字。字符串 "0" 会转成 0。 |
+| 16 | 用有限性和正数检查拦住 NaN、无穷大、零和负数。错误包含原参数，由 L31 处理。正小数也能通过。 |
+| 17 | 读取 --out，缺省值为 hello-frame.mp4，覆盖引擎独立调用时的 video.mp4 默认值。 |
+| 18 | 空行，分隔相邻内容，不参与执行或配置。 |
+
+## 进度回调和结果（L19–30）
+
+```ts
+  console.log(`Rendering ${projectDir} at ${fps} fps...`);
+  const summary = await renderProject(projectDir, {
+    fps,
+    output,
+    onProgress: ({ frame, totalFrames, elapsedMs }) => {
+      console.log(`  frame ${frame}/${totalFrames} (${(elapsedMs / 1000).toFixed(1)}s)`);
+    },
+  });
+
+  console.log(`Done: ${summary.outFile} (${summary.duration}s, ${summary.totalFrames} frames, ${(summary.bytes / 1024).toFixed(1)} KB)`);
+}
+```
+
+| 行号 | 用法与作用 |
+| ---: | --- |
+| 19 | 先打印输入目录和请求帧率，此时尚未验证 index.html 是否存在。 |
+| 20 | 调用引擎并等待最终摘要。等待期间引擎可以多次调用下面的进度函数。 |
+| 21 | 对象属性简写，传入帧率。引擎 L39 会把小于 1 的正数提升至 1。 |
+| 22 | 把输出名称交给引擎 L42 拼接，普通文件名会写入项目的 out 子目录。 |
+| 23 | 用解构读取已写帧数、计划总数和实际耗时。[render.ts](../../../packages/engine/src/tools/render.ts.md) L70–71 决定回调频率。 |
+| 24 | 把毫秒除以 1000 并保留一位小数。这里显示的是处理耗时，视频内的时钟使用帧序号计算。 |
+| 25 | 结束回调，尾逗号属于选项对象。 |
+| 26 | 结束选项并等待 renderProject 的 Promise 成功，出错会跳过 L28。 |
+| 27 | 空行，分隔相邻内容，不参与执行或配置。 |
+| 28 | 打印路径、场景秒数、计划帧数与文件大小。字节数除以 1024 后保留一位，日志标签为 KB。 |
+| 29 | 结束 main 定义，此处尚未启动它。 |
+| 30 | 空行，分隔相邻内容，不参与执行或配置。 |
+
+## 异步错误出口（L31–34）
+
+```ts
+main().catch((err: unknown) => {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});
+```
+
+| 行号 | 用法与作用 |
+| ---: | --- |
+| 31 | 实际调用 main 并为其拒绝结果注册处理器。unknown 要求先区分错误类型。 |
+| 32 | Error 实例只打印 message，其余值转字符串，输出到标准错误。 |
+| 33 | 以非零状态通知调用脚本失败。 |
+| 34 | 结束 catch 注册。 |
+
+## 跟一次参数传递
+
+在仓库根目录，`node apps/cli/dist/cli.js render examples/hello-frame --fps 24 --out demo.mp4` 会得到 `rest = ['--fps', '24', '--out', 'demo.mp4']`。使用 [示例场景](../../../examples/hello-frame/scene.js.md) 的 3 秒时长时，引擎计划写 72 帧，分别在第 24、48、72 帧报告进度。
+
+运行前先看 [链接替换逻辑](../../../packages/engine/src/tools/project.ts.md)。已有的项目子目录 `engine` 会被移除，同名输出也会被覆盖。

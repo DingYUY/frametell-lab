@@ -1,7 +1,6 @@
 node_modules/
 dist/
 out/
-docs/
 examples/*/engine
 .env
 .env.local
