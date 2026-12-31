@@ -1,10 +1,18 @@
+<!-- 用标准模式排版，让画框尺寸和截图范围对得上。 -->
 <!doctype html>
+<!-- 页面主要用简体中文，方便浏览器选择字体。 -->
 <html lang="zh-CN">
+  <!-- 步骤 03｜打开页面时先读场景，再让引擎把它画出来。 -->
   <head>
+    <!-- 按 UTF-8 读取网页，避免中文显示成乱码。 -->
     <meta charset="utf-8">
+    <!-- 这个名字显示在浏览器标签页里。画面里的大标题在 scene.js 中修改。 -->
     <title>Hello Frametell Engine</title>
+    <!-- 先把文字和时长放到 SCENE，后面的脚本一启动就要读它。 -->
     <script src="scene.js"></script>
+    <!-- engine 是步骤 02 建的目录链接，沿着它就能找到编译好的舞台脚本。 -->
     <script src="engine/dist/runtime/stage.js"></script>
   </head>
+  <!-- 这里先留空。等浏览器读到正文，stage.ts 里的 mountStage 才能放入画框。 -->
   <body></body>
 </html>

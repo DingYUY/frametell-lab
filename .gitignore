@@ -1,7 +1,14 @@
+# 工作区和子包的依赖由 pnpm 根据锁文件安装。
 node_modules/
+# CLI、引擎工具和浏览器舞台的编译结果由 pnpm build 生成。
 dist/
+# 渲染器默认把 MP4 写入项目下的 out 目录。
 out/
+# linkEngine 每次渲染都会重建这个指向引擎包的目录链接。
 examples/*/engine
+# 本地环境文件可能含有个人路径或密钥。
 .env
+# 个人覆盖配置同样留在本机。
 .env.local
+# 避免提交 macOS Finder 在目录中保存的显示偏好。
 .DS_Store

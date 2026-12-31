@@ -1,7 +1,13 @@
+# 这些目录中的子包会参加工作区安装和递归构建。
 packages:
+  # 发现本地引擎，供 CLI 通过 workspace:* 引用。
   - "packages/*"
+  # 发现命令行应用，根脚本会直接运行它的构建产物。
   - "apps/*"
 
+# 控制依赖安装时的构建脚本，与项目手动执行的 pnpm build 分开。
 allowBuilds:
+  # 允许 esbuild 准备打包浏览器舞台所需的平台程序。
   esbuild: true
+  # 跳过 FFmpeg 下载脚本，运行时由 bins.ts 探测可用的编码器。
   ffmpeg-static: false

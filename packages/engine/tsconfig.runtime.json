@@ -1,13 +1,23 @@
 {
+  // 浏览器舞台单独检查，避免继承 Node 工具的模块和输出设置。
   "compilerOptions": {
+    // 与 esbuild 的目标版本一致，避免两步对目标语法的假设不同。
     "target": "ES2022",
+    // 保留 ES 模块语义，最终由 esbuild 打包为可直接执行的脚本。
     "module": "ESNext",
+    // 按打包器的规则解析依赖，配合引擎构建脚本中的 bundle 步骤。
     "moduleResolution": "bundler",
+    // DOM 提供 document、HTMLElement 等舞台挂载需要的类型。
     "lib": ["ES2022", "DOM"],
+    // 严格检查可空值，避免直接操作找不到的页面元素。
     "strict": true,
+    // 跳过声明文件内部检查，舞台调用这些类型时仍会接受检查。
     "skipLibCheck": true,
+    // 提前发现不能按单文件独立转换的写法，便于 esbuild 处理。
     "isolatedModules": true,
+    // tsc 仅检查类型，dist/runtime/stage.js 交给 esbuild 生成。
     "noEmit": true
   },
+  // 只让浏览器端源码进入此工程，避免与 Node 工具混编。
   "include": ["src/runtime/**/*.ts"]
 }

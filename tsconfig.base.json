@@ -1,16 +1,29 @@
 {
+  // CLI 和引擎工具通过 extends 共享配置，浏览器舞台另有独立配置。
   "compilerOptions": {
+    // 生成面向现代 Node 环境的语法，项目要求 Node 22 或更高版本。
     "target": "ES2023",
+    // 依据所在包的 type 字段确定模块格式，当前两个包都使用 ES 模块。
     "module": "NodeNext",
+    // 按 Node 规则查找包导出，让 CLI 能解析引擎的 tools 子路径。
     "moduleResolution": "NodeNext",
+    // 指定 ES 标准库，Node 的 process 和 Buffer 等类型由 @types/node 提供。
     "lib": ["ES2023"],
+    // 强制处理可选值，例如未指定的输出文件名和进度回调。
     "strict": true,
+    // 兼容 CommonJS 模块的默认导入写法，便于与 ES 模块一起使用。
     "esModuleInterop": true,
+    // 减少依赖声明的重复检查，保留对项目源码的类型检查。
     "skipLibCheck": true,
+    // 允许导入 JSON 并推导字段类型，当前工具未直接使用此能力。
     "resolveJsonModule": true,
+    // 报告依赖跨文件类型信息才能正确转译的写法。
     "isolatedModules": true,
+    // 生成 .d.ts 供 CLI 读取引擎导出的函数签名。
     "declaration": true,
+    // 生成 .js.map，便于从编译后的调用位置追溯 TypeScript 源码。
     "sourceMap": true,
+    // 检查导入路径的大小写，减少跨平台构建时的文件定位问题。
     "forceConsistentCasingInFileNames": true
   }
 }

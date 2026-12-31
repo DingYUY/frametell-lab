@@ -1,8 +1,13 @@
 {
+  // 复用仓库统一的 Node 模块解析规则、声明和源映射设置。
   "extends": "../../tsconfig.base.json",
+  // 以下路径以 apps/cli 为基准，决定命令行入口的产物位置。
   "compilerOptions": {
+    // 根脚本和本包 bin 都指向 dist/cli.js。
     "outDir": "./dist",
+    // 从 src 开始计算相对路径，避免输出成 dist/src/cli.js。
     "rootDir": "./src"
   },
+  // 只从 CLI 源码开始编译，引擎类型由工作区包导出提供。
   "include": ["src"]
 }

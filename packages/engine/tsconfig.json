@@ -1,8 +1,13 @@
 {
+  // 与 CLI 共用 NodeNext 设置，确保消费者能解析编译后的模块。
   "extends": "../../tsconfig.base.json",
+  // 工具产物的目录层级要与 package.json 的 exports 保持一致。
   "compilerOptions": {
+    // 在这里同时生成 Node 使用的 JS 和 CLI 检查所需的类型声明。
     "outDir": "./dist/tools",
+    // 去掉 src/tools 前缀，避免产物多一层 tools 目录。
     "rootDir": "./src/tools/"
   },
+  // 仅编译 Node 工具，浏览器舞台由 tsconfig.runtime.json 单独检查。
   "include": ["src/tools/**/*.ts"]
 }

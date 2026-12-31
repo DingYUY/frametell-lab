@@ -2,6 +2,8 @@
 
 [总览与流程图](README.md) · [查看原文件](../package.json) · `package.json` · 17 行
 
+> package.json 使用严格 JSON。下文的 // 注释只用于阅读，行号仍对应原文件。
+
 ## 文件作用
 
 根清单统一声明开发环境、共享编译工具和仓库级命令。pnpm 根据 [工作区配置](pnpm-workspace.yaml.md) 发现子包，依据 [锁文件](pnpm-lock.yaml.md) 安装指定版本。这里的 scripts 是由 pnpm 启动的命令。
@@ -16,12 +18,17 @@
 
 ## 包身份与环境（L1–7）
 
-```json
+```jsonc
 {
+  // 将工作区根包命名为 frametell-lab，子包有各自的作用域名称。
   "name": "frametell-lab",
+  // 标记为私有，防止意外发布根包。
   "private": true,
+  // 为该包范围内的 .js 选择 ES 模块语义。子包也各自声明了 type。
   "type": "module",
+  // 开始声明运行工具所需的环境。
   "engines": {
+    // 项目要求 Node.js 22 或更新版本。这里不负责安装或切换 Node。
     "node": ">=22"
   },
 ```
@@ -38,10 +45,14 @@
 
 ## 脚本如何串起来（L8–12）
 
-```json
+```jsonc
+  // 定义在仓库根目录执行的 pnpm 脚本。
   "scripts": {
+    // pnpm typecheck 先执行下一行的构建，成功后再递归检查。这样 CLI 可以读取引擎生成的类型声明，此命令也会写入 dist。
     "typecheck": "pnpm build && pnpm -r typecheck",
+    // pnpm build 按工作区依赖顺序运行子包 build。引擎先产出工具和舞台，CLI再编译。
     "build": "pnpm -r build",
+    // pnpm render:hello 用 Node 执行编译好的 命令行入口，项目目录是 examples/hello-frame，帧率 30。它不会自动重新编译。
     "render:hello": "node apps/cli/dist/cli.js render examples/hello-frame --fps 30"
   },
 ```
@@ -56,9 +67,12 @@
 
 ## 共享开发工具（L13–17）
 
-```json
+```jsonc
+  // 开发依赖供工作区构建和类型检查使用。
   "devDependencies": {
+    // Node 类型声明给 process、Buffer 和 node:fs 等提供类型。^22.15.0 允许同主版本兼容更新。
     "@types/node": "^22.15.0",
+    // 提供 tsc 编译器。^5.9.3 是请求范围，锁文件 L16 选定 5.9.3。
     "typescript": "^5.9.3"
   }
 }
