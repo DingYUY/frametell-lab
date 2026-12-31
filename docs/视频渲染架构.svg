@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="978" viewBox="0 0 1320 978" role="img" aria-labelledby="title desc">
+  <title id="title">Frametell Lab 视频渲染架构</title>
+  <desc id="desc">命令行启动 Node，浏览器读入场景。Node 按时间驱动浏览器，逐张截图并送往 FFmpeg。重复步骤 05 到 08 共 90 次，结束输入，等待 MP4 写完。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#43536a"/>
+    </marker>
+    <marker id="repeat" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#2260ab"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif; fill:#182842; font-size:18px }
+      .heading { font-size:38px; font-weight:700 }
+      .label { font-size:18px; font-weight:700 }
+      .topic { font-size:25px; font-weight:700 }
+      .file { font:17px Consolas,monospace; fill:#334967 }
+      .num { fill:white; font:bold 19px Consolas,monospace; text-anchor:middle }
+      .arrow { stroke:#43536a; stroke-width:3.5; fill:none; marker-end:url(#arrow) }
+      .loop { stroke:#2260ab; stroke-width:3.5; fill:none; stroke-dasharray:8 5; marker-end:url(#repeat) }
+      .cli { color:#7241a7; fill:#f0e7ff }
+      .node { color:#1f5da7; fill:#e2eeff }
+      .page { color:#006d67; fill:#d5f5ee }
+      .ff { color:#9a490b; fill:#ffebcf }
+      .out { color:#256939; fill:#def3d9 }
+      .step .label { fill:currentColor }
+    </style>
+  </defs>
+  <rect width="1320" height="978" fill="#fafbfd"/>
+  <text x="48" y="64" class="heading">一段网页动画，怎样变成 MP4？</text>
+  <text x="48" y="106" fill="#41536c">跟着 01 至 09 阅读。步骤 05 至 08 每次处理一张图片。</text>
+  <text x="1272" y="59" class="label" text-anchor="end">FRAMETELL LAB   /   hello-frame</text>
+  <text x="1272" y="105" text-anchor="end">1920 × 1080　·　30 fps　·　3 秒</text>
+  <path class="arrow" d="M416 230H468"/>
+  <path class="arrow" d="M844 230H896"/>
+  <path class="arrow" d="M1088 322V402"/>
+  <path class="arrow" d="M904 496H852"/>
+  <path class="arrow" d="M476 496H424"/>
+  <path class="arrow" d="M232 588V668"/>
+  <path class="arrow" d="M416 762H468"/>
+  <path class="arrow" d="M844 762H896"/>
+  <path class="loop" d="M660 676V594"/>
+  <text x="1108" y="367" class="label">返回 3 秒</text>
+  <text x="251" y="638" class="label">画面已更新</text>
+  <text x="678" y="639" class="label" style="fill:#2260ab">还有下一张，编号加 1</text>
+  <text x="874" y="740" text-anchor="middle" class="label">送完</text>
+  <g class="step cli" transform="translate(48 144)">
+    <rect width="368" height="172" rx="12" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+    <rect x="20" y="17" width="42" height="30" rx="6" fill="currentColor"/>
+    <text x="41" y="39" class="num">01</text>
+    <text x="76" y="39" class="label">命令行</text>
+    <text x="20" y="80" class="topic">读取渲染参数</text>
+    <text x="20" y="113" class="file">cli.ts · main</text>
+    <text x="20" y="147">示例目录、输出名和 30 fps</text>
+  </g>
+  <g class="step node" transform="translate(476 144)">
+    <rect width="368" height="172" rx="12" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+    <rect x="20" y="17" width="42" height="30" rx="6" fill="currentColor"/>
+    <text x="41" y="39" class="num">02</text>
+    <text x="76" y="39" class="label">Node.js</text>
+    <text x="20" y="80" class="topic">准备项目和浏览器</text>
+    <text x="20" y="113" class="file">project.ts · bins.ts</text>
+    <text x="20" y="147">检查入口，链接引擎，启动 Chrome</text>
+  </g>
+  <g class="step page" transform="translate(904 144)">
+    <rect width="368" height="172" rx="12" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+    <rect x="20" y="17" width="42" height="30" rx="6" fill="currentColor"/>
+    <text x="41" y="39" class="num">03</text>
+    <text x="76" y="39" class="label">浏览器</text>
+    <text x="20" y="80" class="topic">加载场景，画出第一帧</text>
+    <text x="20" y="113" class="file">index.html · scene.js · boot</text>
+    <text x="20" y="147">通过 __ready 返回时长 3 秒</text>
+  </g>
+  <g class="step node" transform="translate(904 410)">
+    <rect width="368" height="172" rx="12" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+    <rect x="20" y="17" width="42" height="30" rx="6" fill="currentColor"/>
+    <text x="41" y="39" class="num">04</text>
+    <text x="76" y="39" class="label">Node.js</text>
+    <text x="20" y="80" class="topic">算出总帧数</text>
+    <text x="20" y="113" class="file">render.ts · renderProject</text>
+    <text x="20" y="147">3 × 30 = 90 帧，启动 FFmpeg</text>
+  </g>
+  <g class="step node" transform="translate(476 410)">
+    <rect width="368" height="172" rx="12" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+    <rect x="20" y="17" width="42" height="30" rx="6" fill="currentColor"/>
+    <text x="41" y="39" class="num">05</text>
+    <text x="76" y="39" class="label">Node.js</text>
+    <text x="20" y="80" class="topic">算出这一帧的时间</text>
+    <text x="20" y="113" class="file">render.ts · frame / fps</text>
+    <text x="20" y="147">第 31 张图对应 30 ÷ 30 = 1 秒</text>
+  </g>
+  <g class="step page" transform="translate(48 410)">
+    <rect width="368" height="172" rx="12" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+    <rect x="20" y="17" width="42" height="30" rx="6" fill="currentColor"/>
+    <text x="41" y="39" class="num">06</text>
+    <text x="76" y="39" class="label">浏览器</text>
+    <text x="20" y="80" class="topic">按时间更新画面</text>
+    <text x="20" y="113" class="file">stage.ts · renderAt(t)</text>
+    <text x="20" y="147">改文字、位置、透明度和进度条</text>
+  </g>
+  <g class="step node" transform="translate(48 676)">
+    <rect width="368" height="172" rx="12" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+    <rect x="20" y="17" width="42" height="30" rx="6" fill="currentColor"/>
+    <text x="41" y="39" class="num">07</text>
+    <text x="76" y="39" class="label">Node.js</text>
+    <text x="20" y="80" class="topic">截取整张画面</text>
+    <text x="20" y="113" class="file">render.ts · CDP</text>
+    <text x="20" y="147">将截图还原成 JPEG 图片数据</text>
+  </g>
+  <g class="step ff" transform="translate(476 676)">
+    <rect width="368" height="172" rx="12" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+    <rect x="20" y="17" width="42" height="30" rx="6" fill="currentColor"/>
+    <text x="41" y="39" class="num">08</text>
+    <text x="76" y="39" class="label">FFmpeg</text>
+    <text x="20" y="80" class="topic">接收图片，边收边编码</text>
+    <text x="20" y="113" class="file">writeFrame → FFmpeg</text>
+    <text x="20" y="147">逐张读入 JPEG，压缩成 H.264</text>
+  </g>
+  <g class="step out" transform="translate(904 676)">
+    <rect width="368" height="172" rx="12" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+    <rect x="20" y="17" width="42" height="30" rx="6" fill="currentColor"/>
+    <text x="41" y="39" class="num">09</text>
+    <text x="76" y="39" class="label">成片</text>
+    <text x="20" y="80" class="topic">完成 MP4 文件</text>
+    <text x="20" y="113" class="file">render.ts · stdin.end()</text>
+    <text x="20" y="147">确认编码成功，关闭浏览器并报告结果</text>
+  </g>
+  <rect x="48" y="884" width="1224" height="68" rx="8" fill="#172b42"/>
+  <text x="72" y="925" class="label" style="fill:#ffffff">示例时间轴</text>
+  <text x="236" y="925" style="fill:#ffffff">第 1 张　0.00 秒</text>
+  <text x="507" y="925" style="fill:#ffffff">第 31 张　1.00 秒</text>
+  <text x="784" y="925" style="fill:#ffffff">第 90 张　2.97 秒</text>
+  <text x="1058" y="925" style="fill:#b6ebd8">片尾　3.00 秒</text>
+</svg>
